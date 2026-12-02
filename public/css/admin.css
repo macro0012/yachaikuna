@@ -252,6 +252,227 @@
   color: var(--muted-light);
 }
 
+.admin-charts {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 13px;
+}
+
+.admin-chart-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+
+.admin-chart-card__heading h2 {
+  margin-top: 4px;
+  font-size: 15px;
+  letter-spacing: -0.035em;
+}
+
+.admin-chart-card__heading > div > p:last-child {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.admin-donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 14px;
+  min-height: 151px;
+  padding-top: 11px;
+}
+
+.admin-donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 124px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--brand) 0 var(--students),
+    #d79736 var(--students) 100%
+  );
+}
+
+.admin-donut.is-empty {
+  background: #e9edf0;
+}
+
+.admin-donut::before {
+  position: absolute;
+  inset: 13px;
+  border-radius: inherit;
+  background: #fff;
+  content: "";
+}
+
+.admin-donut__center {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.admin-donut__center strong {
+  color: var(--ink);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.admin-donut__center span {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.admin-chart-legend {
+  display: grid;
+  gap: 10px;
+  min-width: 118px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.admin-chart-legend li {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.admin-chart-legend strong {
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.admin-chart-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.admin-chart-dot--students { background: var(--brand); }
+.admin-chart-dot--teachers { background: #d79736; }
+
+.admin-chart-rows {
+  display: grid;
+  gap: 19px;
+  padding-top: 25px;
+}
+
+.admin-chart-row__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.admin-chart-row__label strong {
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.admin-chart-track {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: #f0f2f4;
+}
+
+.admin-chart-track > span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  transition: width 350ms ease;
+}
+
+.admin-chart-track__published,
+.admin-chart-track__confirmed { background: var(--brand); }
+.admin-chart-track__retired { background: #d79736; }
+.admin-chart-track__cancelled { background: #b45448; }
+
+.admin-chart-footnote {
+  margin-top: 16px;
+  color: var(--muted-light);
+  font-size: 8px;
+  text-align: right;
+}
+
+.admin-monthly-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 7px;
+  height: 151px;
+  padding-top: 14px;
+}
+
+.admin-monthly-column {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  height: 100%;
+  text-align: center;
+}
+
+.admin-monthly-column__plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 0;
+  height: 100%;
+}
+
+.admin-monthly-column__value {
+  min-height: 11px;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.admin-monthly-column__bar {
+  display: block;
+  width: min(26px, 72%);
+  max-height: 100%;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #19a189, var(--brand));
+  transition: height 350ms ease;
+}
+
+.admin-monthly-column__label {
+  padding-top: 6px;
+  color: var(--muted-light);
+  font-size: 8px;
+  text-transform: capitalize;
+}
+
+.admin-chart-rows--subjects {
+  gap: 13px;
+  padding-top: 18px;
+}
+
+.admin-chart-empty {
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
 .admin-section-heading {
   display: flex;
   align-items: flex-end;
@@ -696,6 +917,12 @@
   .admin-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .admin-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-chart-card:first-child {
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 760px) {
@@ -757,6 +984,12 @@
   }
   .admin-stats {
     gap: 8px;
+  }
+  .admin-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-chart-card:first-child {
+    grid-column: auto;
   }
   .admin-stats article {
     padding: 10px 8px;

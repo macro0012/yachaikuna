@@ -18,17 +18,54 @@ class AdminController extends Controller
 {
     public function index(): View
     {
+        $studentCount = User::where('role', 'student')->count();
+        $teacherCount = User::where('role', 'teacher')->count();
+        $unverifiedTeachers = User::where('role', 'teacher')->where('is_verified', false)->count();
+        $monthStart = now()->startOfMonth()->subMonths(5);
+        $monthEnd = now()->startOfMonth()->addMonth();
+        $registrationCounts = User::query()
+            ->whereIn('role', ['student', 'teacher'])
+            ->where('created_at', '>=', $monthStart)
+            ->where('created_at', '<', $monthEnd)
+            ->get(['created_at'])
+            ->groupBy(fn (User $user) => $user->created_at->format('Y-m'))
+            ->map(fn ($users) => $users->count());
+
+        $monthlyRegistrations = collect(range(0, 5))->map(function (int $offset) use ($monthStart, $registrationCounts) {
+            $month = $monthStart->copy()->addMonths($offset);
+
+            return [
+                'label' => ucfirst($month->locale('es')->translatedFormat('M')),
+                'count' => (int) $registrationCounts->get($month->format('Y-m'), 0),
+            ];
+        });
+
+        $resourceSubjects = Resource::query()
+            ->pluck('subject')
+            ->countBy()
+            ->sortDesc()
+            ->take(5)
+            ->map(fn (int $count, string $subject) => ['subject' => $subject, 'count' => $count])
+            ->values();
+
         return view('admin.dashboard', [
             'admin' => request()->user(),
-            'userCount' => User::count(),
-            'teacherCount' => User::where('role', 'teacher')->count(),
-            'unverifiedTeachers' => User::where('role', 'teacher')->where('is_verified', false)->count(),
+            'userCount' => $studentCount + $teacherCount,
+            'studentCount' => $studentCount,
+            'teacherCount' => $teacherCount,
+            'unverifiedTeachers' => $unverifiedTeachers,
+            'verifiedTeacherCount' => max($teacherCount - $unverifiedTeachers, 0),
+            'monthlyRegistrations' => $monthlyRegistrations,
+            'maxMonthlyRegistrations' => max($monthlyRegistrations->max('count'), 1),
+            'resourceSubjects' => $resourceSubjects,
+            'maxResourceSubjectCount' => max($resourceSubjects->max('count'), 1),
             'pendingApplications' => TeacherApplication::where('status', 'pending')->count(),
             'classCount' => StudyClass::where('is_published', true)->count(),
             'pendingClasses' => StudyClass::where('is_published', false)->count(),
             'bookingCount' => DB::table('bookings')->where('status', 'confirmed')->count(),
+            'cancelledBookingCount' => DB::table('bookings')->where('status', 'cancelled')->count(),
             'resourceCount' => Resource::count(),
-            'users' => User::query()->with('teacherApplication')->latest()->paginate(20, ['*'], 'users_page'),
+            'users' => User::query()->whereIn('role', ['student', 'teacher'])->with('teacherApplication')->latest()->paginate(20, ['*'], 'users_page'),
             'classes' => StudyClass::query()->with('teacher')->withCount('confirmedBookings')->latest()->paginate(20, ['*'], 'classes_page'),
             'resources' => Resource::query()->with('owner')->latest()->paginate(20, ['*'], 'resources_page'),
             'subscriptions' => NewsletterSubscription::query()->latest()->paginate(20, ['*'], 'subscriptions_page'),

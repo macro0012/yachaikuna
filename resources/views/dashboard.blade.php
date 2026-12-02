@@ -175,6 +175,7 @@
   </div>
   <script>window.YachaykunaCalendar = {{ \Illuminate\Support\Js::from($calendarItems) }};</script>
   <div class="toast" id="aulaToast" role="status" aria-live="polite"></div>
+  <script src="{{ asset('js/flash.js') }}?v={{ filemtime(public_path('js/flash.js')) }}" defer></script>
   <script src="{{ asset('js/aula.js') }}?v={{ filemtime(public_path('js/aula.js')) }}" defer></script>
 </body>
 </html>

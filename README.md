@@ -50,6 +50,7 @@ Aplicación web de clases virtuales gratuitas para conectar a estudiantes con do
 - Perfiles de estudiante y docente con acceso separado. Para crear una cuenta docente se solicita experiencia y permite agregar hasta 5 evidencias independientes, cada una con su tipo (por ejemplo, DNI anverso/reverso, título o constancia) y su archivo PDF/JPG/PNG de hasta 1.5 MB.
 - Las evidencias se guardan en el disco privado de Laravel, no en `public/storage`. Solo administradores autenticados pueden descargarlas desde la revisión de solicitudes.
 - Panel privado `/admin` para aprobar/rechazar solicitudes, gestionar roles, moderar clases y recursos, y revisar suscripciones. El rol admin no está disponible en el registro público.
+- El resumen administrativo presenta gráficos de cuentas de estudiantes/docentes, registros de los últimos seis meses, verificación docente, estado de clases y reservas, y recursos por asignatura. Las cuentas administradoras se excluyen de las métricas y del listado de usuarios de comunidad.
 - Publicación y baja de clases online con fecha, curso, grado, capacidad y enlace HTTPS.
 - Reservas transaccionales con control de cupos, duplicados y rol; las videollamadas solo se muestran dentro del aula correspondiente.
 - Calendario y actividades, tareas y notas personales persistidas por cuenta.

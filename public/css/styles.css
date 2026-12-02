@@ -3440,6 +3440,22 @@ section[id] {
   color: #a3291c;
 }
 
+.server-flash {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.server-flash.is-dismissing {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-flash {
+    transition: none;
+  }
+}
+
 .nav__logout-form {
   display: contents;
 }

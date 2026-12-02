@@ -54,10 +54,118 @@
       <section class="admin-section" id="resumen">
         <div class="admin-welcome"><div><p class="eyebrow">CENTRO DE ADMINISTRACIÓN</p><h1>Hola, {{ Str::before($admin->name, ' ') }}.</h1><p>Supervisa la comunidad, las publicaciones y los materiales de Yachaykuna.</p></div><span class="admin-date">{{ now()->locale('es')->translatedFormat('l, d \d\e F Y') }}</span></div>
         <div class="admin-stats">
-          <article><span class="admin-stat-icon admin-stat-icon--green"><svg class="icon"><use href="#admin-users"/></svg></span><div><strong>{{ number_format($userCount) }}</strong><span>cuentas registradas</span><small>{{ $teacherCount }} docentes</small></div></article>
+          <article><span class="admin-stat-icon admin-stat-icon--green"><svg class="icon"><use href="#admin-users"/></svg></span><div><strong>{{ number_format($userCount) }}</strong><span>usuarios de comunidad</span><small>{{ $teacherCount }} docentes</small></div></article>
           <article><span class="admin-stat-icon admin-stat-icon--amber"><svg class="icon"><use href="#admin-calendar"/></svg></span><div><strong>{{ number_format($classCount) }}</strong><span>clases publicadas</span><small>{{ $pendingClasses }} retiradas</small></div></article>
           <article><span class="admin-stat-icon admin-stat-icon--blue"><svg class="icon"><use href="#admin-check"/></svg></span><div><strong>{{ number_format($bookingCount) }}</strong><span>reservas confirmadas</span><small>en la plataforma</small></div></article>
           <article><span class="admin-stat-icon admin-stat-icon--purple"><svg class="icon"><use href="#admin-book"/></svg></span><div><strong>{{ number_format($resourceCount) }}</strong><span>recursos disponibles</span><small>{{ $unverifiedTeachers }} docentes por verificar</small></div></article>
+        </div>
+        @php
+          $roleTotal = max($userCount, 1);
+          $studentShare = round($studentCount / $roleTotal * 100, 1);
+          $teacherShare = round($teacherCount / $roleTotal * 100, 1);
+          $classTotal = max($classCount + $pendingClasses, 1);
+          $bookingTotal = max($bookingCount + $cancelledBookingCount, 1);
+          $teacherTotal = max($teacherCount, 1);
+        @endphp
+        <div class="admin-charts" aria-label="Gráficos de actividad">
+          <article class="admin-chart-card">
+            <div class="admin-chart-card__heading">
+              <div><p class="panel-kicker">COMUNIDAD</p><h2>Usuarios por rol</h2><p>Estudiantes y docentes; las cuentas admin se excluyen.</p></div>
+            </div>
+            <div class="admin-donut-layout">
+              <div class="admin-donut {{ $userCount === 0 ? 'is-empty' : '' }}" style="--students: {{ $studentShare }}%;" role="img" aria-label="{{ $studentCount }} estudiantes y {{ $teacherCount }} docentes; no incluye cuentas administrativas">
+                <div class="admin-donut__center"><strong>{{ number_format($userCount) }}</strong><span>cuentas</span></div>
+              </div>
+              <ul class="admin-chart-legend">
+                <li><span class="admin-chart-dot admin-chart-dot--students"></span><span>Estudiantes</span><strong>{{ number_format($studentCount) }}</strong></li>
+                <li><span class="admin-chart-dot admin-chart-dot--teachers"></span><span>Docentes</span><strong>{{ number_format($teacherCount) }}</strong></li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="admin-chart-card">
+            <div class="admin-chart-card__heading">
+              <div><p class="panel-kicker">CRECIMIENTO</p><h2>Nuevas cuentas</h2><p>Estudiantes y docentes · últimos seis meses.</p></div>
+            </div>
+            <div class="admin-monthly-chart" role="img" aria-label="Nuevas cuentas de estudiantes y docentes por mes durante los últimos seis meses">
+              @foreach($monthlyRegistrations as $month)
+                @php $barHeight = $month['count'] ? max(5, round($month['count'] / $maxMonthlyRegistrations * 100)) : 0; @endphp
+                <div class="admin-monthly-column" aria-label="{{ $month['label'] }}: {{ $month['count'] }} cuentas">
+                  <div class="admin-monthly-column__plot"><span class="admin-monthly-column__value">{{ $month['count'] }}</span><span class="admin-monthly-column__bar" style="height: {{ $barHeight }}%"></span></div>
+                  <span class="admin-monthly-column__label">{{ $month['label'] }}</span>
+                </div>
+              @endforeach
+            </div>
+          </article>
+
+          <article class="admin-chart-card">
+            <div class="admin-chart-card__heading">
+              <div><p class="panel-kicker">VERIFICACIÓN</p><h2>Perfiles docentes</h2><p>Estado de revisión de cuentas docentes.</p></div>
+            </div>
+            <div class="admin-chart-rows">
+              <div class="admin-chart-row">
+                <div class="admin-chart-row__label"><span>Verificados</span><strong>{{ number_format($verifiedTeacherCount) }}</strong></div>
+                <div class="admin-chart-track"><span class="admin-chart-track__published" style="width: {{ round($verifiedTeacherCount / $teacherTotal * 100, 1) }}%"></span></div>
+              </div>
+              <div class="admin-chart-row">
+                <div class="admin-chart-row__label"><span>Pendientes</span><strong>{{ number_format($unverifiedTeachers) }}</strong></div>
+                <div class="admin-chart-track"><span class="admin-chart-track__retired" style="width: {{ round($unverifiedTeachers / $teacherTotal * 100, 1) }}%"></span></div>
+              </div>
+            </div>
+            <p class="admin-chart-footnote">Total: {{ number_format($teacherCount) }} docentes</p>
+          </article>
+
+          <article class="admin-chart-card">
+            <div class="admin-chart-card__heading">
+              <div><p class="panel-kicker">PUBLICACIONES</p><h2>Estado de clases</h2><p>Clases visibles y retiradas.</p></div>
+            </div>
+            <div class="admin-chart-rows">
+              <div class="admin-chart-row">
+                <div class="admin-chart-row__label"><span>Publicadas</span><strong>{{ number_format($classCount) }}</strong></div>
+                <div class="admin-chart-track"><span class="admin-chart-track__published" style="width: {{ round($classCount / $classTotal * 100, 1) }}%"></span></div>
+              </div>
+              <div class="admin-chart-row">
+                <div class="admin-chart-row__label"><span>Retiradas</span><strong>{{ number_format($pendingClasses) }}</strong></div>
+                <div class="admin-chart-track"><span class="admin-chart-track__retired" style="width: {{ round($pendingClasses / $classTotal * 100, 1) }}%"></span></div>
+              </div>
+            </div>
+            <p class="admin-chart-footnote">Total: {{ number_format($classCount + $pendingClasses) }} clases</p>
+          </article>
+
+          <article class="admin-chart-card">
+            <div class="admin-chart-card__heading">
+              <div><p class="panel-kicker">RESERVAS</p><h2>Estado de reservas</h2><p>Confirmadas y canceladas.</p></div>
+            </div>
+            <div class="admin-chart-rows">
+              <div class="admin-chart-row">
+                <div class="admin-chart-row__label"><span>Confirmadas</span><strong>{{ number_format($bookingCount) }}</strong></div>
+                <div class="admin-chart-track"><span class="admin-chart-track__confirmed" style="width: {{ round($bookingCount / $bookingTotal * 100, 1) }}%"></span></div>
+              </div>
+              <div class="admin-chart-row">
+                <div class="admin-chart-row__label"><span>Canceladas</span><strong>{{ number_format($cancelledBookingCount) }}</strong></div>
+                <div class="admin-chart-track"><span class="admin-chart-track__cancelled" style="width: {{ round($cancelledBookingCount / $bookingTotal * 100, 1) }}%"></span></div>
+              </div>
+            </div>
+            <p class="admin-chart-footnote">Total: {{ number_format($bookingCount + $cancelledBookingCount) }} reservas</p>
+          </article>
+
+          <article class="admin-chart-card">
+            <div class="admin-chart-card__heading">
+              <div><p class="panel-kicker">BIBLIOTECA</p><h2>Recursos por asignatura</h2><p>Principales categorías registradas.</p></div>
+            </div>
+            @if($resourceSubjects->isNotEmpty())
+              <div class="admin-chart-rows admin-chart-rows--subjects">
+                @foreach($resourceSubjects as $subject)
+                  <div class="admin-chart-row">
+                    <div class="admin-chart-row__label"><span>{{ $subject['subject'] }}</span><strong>{{ number_format($subject['count']) }}</strong></div>
+                    <div class="admin-chart-track"><span class="admin-chart-track__published" style="width: {{ round($subject['count'] / $maxResourceSubjectCount * 100, 1) }}%"></span></div>
+                  </div>
+                @endforeach
+              </div>
+            @else
+              <p class="admin-chart-empty">Aún no hay recursos para graficar.</p>
+            @endif
+          </article>
         </div>
       </section>
 
@@ -129,6 +237,7 @@
       <footer class="admin-footer">Yachaykuna Cusco · Panel de administración · Acceso restringido</footer>
     </main>
   </div>
+  <script src="{{ asset('js/flash.js') }}?v={{ filemtime(public_path('js/flash.js')) }}" defer></script>
   <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>
 </body>
 </html>

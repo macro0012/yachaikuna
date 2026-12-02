@@ -46,7 +46,16 @@ class YachaykunaFlowTest extends TestCase
         $this->actingAs($student)->get(route('admin.dashboard'))->assertForbidden();
 
         $admin = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Panel de control');
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Panel de control')
+            ->assertSee('Usuarios por rol')
+            ->assertSee('Estado de clases')
+            ->assertSee('Estado de reservas')
+            ->assertSee('Nuevas cuentas')
+            ->assertSee('Perfiles docentes')
+            ->assertSee('Recursos por asignatura')
+            ->assertDontSee($admin->email);
     }
 
     public function test_teacher_publishes_an_online_class_and_student_can_book_a_seat(): void
